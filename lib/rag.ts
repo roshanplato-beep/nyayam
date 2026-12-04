@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { dataset, docsById } from "./data";
 import { env } from "./env";
-import { embedQuery, generateGroundedAnswer, type ContextDoc } from "./gemini";
+import { embedQuery, englishSearchQuery, generateGroundedAnswer, type ContextDoc } from "./gemini";
 import { notSureText } from "./i18n";
 import { findMappings, mappingDoc, parseSectionQuery, type LegalDoc } from "./legal";
 import { log, errorMessage } from "./security";
@@ -33,13 +33,18 @@ export async function answerFromDataset(opts: {
   const fallbackLang = opts.language ?? "en-IN";
   const notSure = (lang = fallbackLang): RagResult => ({ answer: notSureText(lang), citations: [], not_sure: true, language: lang });
 
+  // Non-English questions are searched in English; the reply language is unchanged. Typed Latin
+  // text has no fixed language (it may be Tanglish), so it is normalised too; spoken English is not.
+  const isPlainEnglish = opts.language === "en-IN" && /^[\x00-\x7F]*$/.test(opts.question);
+  const searchText = isPlainEnglish ? opts.question : await englishSearchQuery(opts.question);
+
   // 1. Deterministic retrieval for explicit section references.
-  const exact: LegalDoc[] = findMappings(dataset.mappings, parseSectionQuery(opts.question)).map(mappingDoc);
+  const exact: LegalDoc[] = findMappings(dataset.mappings, parseSectionQuery(searchText)).map(mappingDoc);
 
   // 2. Semantic retrieval.
   let semantic: LegalDoc[] = [];
   try {
-    const embedding = await embedQuery(opts.question);
+    const embedding = await embedQuery(searchText);
     const { data, error } = await opts.supabase.rpc("match_legal_docs", {
       query_embedding: JSON.stringify(embedding),
       match_count: 6,

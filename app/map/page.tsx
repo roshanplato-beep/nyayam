@@ -5,5 +5,5 @@ export const metadata = { title: "Section mapper — Nyaya Voice" };
 
 export default async function MapPage() {
   await requireProfile();
-  return <div className="container"><MapperView /></div>;
+  return <div className="mx-auto w-full max-w-xl px-4 py-4"><MapperView /></div>;
 }

@@ -8,5 +8,5 @@ export const metadata = { title: "Court fee / stamp duty — Nyaya Voice" };
 export default async function FeesPage() {
   await requireProfile();
   const rules = dataset.fees.map((r) => ({ id: r.id, category: r.category, label: r.label, value_label: r.value_label, needs_value: needsValue(r) }));
-  return <div className="container"><FeesView rules={rules} /></div>;
+  return <div className="mx-auto w-full max-w-xl px-4 py-4"><FeesView rules={rules} /></div>;
 }

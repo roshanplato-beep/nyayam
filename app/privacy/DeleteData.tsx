@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function DeleteData() {
   const router = useRouter();
@@ -20,18 +22,24 @@ export function DeleteData() {
   }
 
   return (
-    <div className="card stack">
-      <h2>Delete my data</h2>
-      <p>This permanently deletes your account, questions, answers, usage and survey responses.</p>
-      {!confirming ? (
-        <button className="btn btn-danger" onClick={() => setConfirming(true)}>Delete my data</button>
-      ) : (
-        <div className="row" role="group" aria-label="Confirm deletion">
-          <button className="btn btn-danger" onClick={remove} disabled={busy}>{busy ? "Deleting…" : "Yes, delete everything"}</button>
-          <button className="btn" onClick={() => setConfirming(false)} disabled={busy}>Cancel</button>
-        </div>
-      )}
-      {error && <p className="error" role="alert">{error}</p>}
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">Delete my data</CardTitle>
+        <CardDescription>This permanently deletes your profile, questions, answers, usage and survey responses.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {!confirming ? (
+          <Button variant="destructive" onClick={() => setConfirming(true)}>Delete my data</Button>
+        ) : (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Confirm deletion">
+            <Button className="bg-destructive text-white hover:bg-destructive/90 dark:text-[#1c0606]" onClick={remove} disabled={busy}>
+              {busy ? "Deleting…" : "Yes, delete everything"}
+            </Button>
+            <Button variant="outline" onClick={() => setConfirming(false)} disabled={busy}>Cancel</Button>
+          </div>
+        )}
+        {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+      </CardContent>
+    </Card>
   );
 }

@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/PageHeading";
 import { SurveyForm } from "@/components/SurveyForm";
 import { requireProfile } from "@/lib/viewer";
 
@@ -7,11 +8,8 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   await requireProfile();
   const { trigger } = await searchParams;
   return (
-    <div className="container stack">
-      <div>
-        <h1>Give feedback</h1>
-        <p className="muted">10 quick questions. Takes about a minute.</p>
-      </div>
+    <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-4">
+      <PageHeading title="Give feedback">10 quick questions. Takes about a minute.</PageHeading>
       <SurveyForm trigger={trigger === "third_session" ? "third_session" : "button"} />
     </div>
   );

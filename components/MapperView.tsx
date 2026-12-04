@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowRightIcon, LoaderCircleIcon, MicIcon, SquareIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { Mapping } from "@/lib/legal";
 import { AnswerCard, type AnswerData } from "./AnswerCard";
-import { ArrowRightIcon, LoaderIcon, MicIcon, StopIcon } from "./icons";
 import { ModeToggle, useMode } from "./ModeToggle";
+import { PageHeading } from "./PageHeading";
 import { useTracker } from "./Tracker";
 import { useRecorder } from "./useRecorder";
 
@@ -57,32 +60,42 @@ export function MapperView() {
   }
 
   return (
-    <div className="stack">
-      <div><h1>Section mapper</h1><p className="muted">Say or type an old section, e.g. “CrPC 438”, “IPC 420”, “Evidence 65B”. New-code numbers work too (“BNSS 482”).</p></div>
+    <div className="space-y-4">
+      <PageHeading title="Section mapper">
+        Say or type an old section, e.g. “CrPC 438”, “IPC 420”, “Evidence 65B”. New-code numbers work too (“BNSS 482”).
+      </PageHeading>
       <ModeToggle mode={mode} onChange={setMode} />
-      <form className="row" style={{ flexWrap: "nowrap" }} onSubmit={(e) => { e.preventDefault(); lookup(query, "text"); }}>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); lookup(query, "text"); }}>
         <label htmlFor="sec" className="sr-only">Section</label>
-        <input id="sec" className="input" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} placeholder="CrPC 438" autoComplete="off" enterKeyHint="search" />
-        <button type="button" className="btn icon-btn" onClick={onMic} aria-pressed={rec.recording} aria-label={rec.recording ? "Stop recording" : "Say the section"}>
-          {rec.recording ? <StopIcon /> : <MicIcon />}
-        </button>
-        <button type="submit" className="btn btn-primary" disabled={busy || !query.trim()}>{busy ? <LoaderIcon /> : "Map"}</button>
+        <Input id="sec" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} placeholder="CrPC 438" autoComplete="off" enterKeyHint="search" />
+        <Button type="button" variant={rec.recording ? "destructive" : "outline"} size="icon" onClick={onMic}
+          aria-pressed={rec.recording} aria-label={rec.recording ? "Stop recording" : "Say the section"}>
+          {rec.recording ? <SquareIcon /> : <MicIcon />}
+        </Button>
+        <Button type="submit" disabled={busy || !query.trim()}>{busy ? <LoaderCircleIcon className="animate-spin" /> : "Map"}</Button>
       </form>
-      {rec.recording && <p className="small" aria-live="polite">Listening… tap stop when done.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
+      {rec.recording && <p className="text-sm" aria-live="polite">Listening… tap stop when done.</p>}
+      {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
 
       {result && (
         <AnswerCard data={{ ...result, answer: result.not_sure ? result.answer : `${result.results.length} match${result.results.length > 1 ? "es" : ""} found.` }}>
-          <div className="stack">
+          <div className="space-y-5">
             {result.results.map((m) => (
-              <div key={m.id}>
-                <div className="map-grid" role="group" aria-label={`${m.old_act} section ${m.old_section} maps to ${m.new_act} section ${m.new_section}`}>
-                  <div className="map-cell"><div className="act">{m.old_act}</div><div className="sec">{m.old_section}</div></div>
-                  <ArrowRightIcon size={24} />
-                  <div className="map-cell map-new"><div className="act">{m.new_act}</div><div className="sec">{m.new_section}</div></div>
+              <div key={m.id} className="space-y-2">
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2" role="group"
+                  aria-label={`${m.old_act} section ${m.old_section} maps to ${m.new_act} section ${m.new_section}`}>
+                  <div className="rounded-lg bg-muted p-3 text-center">
+                    <div className="text-xs font-bold text-muted-foreground">{m.old_act}</div>
+                    <div className="font-heading text-2xl font-semibold">{m.old_section}</div>
+                  </div>
+                  <ArrowRightIcon className="size-6 text-muted-foreground" aria-hidden />
+                  <div className="rounded-lg bg-accent p-3 text-center text-accent-foreground">
+                    <div className="text-xs font-bold opacity-80">{m.new_act}</div>
+                    <div className="font-heading text-2xl font-semibold">{m.new_section}</div>
+                  </div>
                 </div>
-                <p style={{ marginTop: 8 }}><strong>{m.subject}</strong></p>
-                {mode === "explain" && <p className="small">{m.note}</p>}
+                <p className="font-semibold">{m.subject}</p>
+                {mode === "explain" && <p className="text-sm text-muted-foreground">{m.note}</p>}
               </div>
             ))}
           </div>

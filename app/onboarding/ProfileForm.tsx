@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
-type Errors = Partial<Record<"full_name" | "phone" | "role" | "institution" | "city" | "consent" | "form", string>>;
+type Field = "full_name" | "phone" | "role" | "institution" | "city" | "consent";
+type Errors = Partial<Record<Field | "form", string>>;
 
 export function ProfileForm() {
   const router = useRouter();
   const [form, setForm] = useState({ full_name: "", phone: "", role: "", institution: "", city: "", consent: false });
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   function validate(): Errors {
     const e: Errors = {};
@@ -38,50 +44,57 @@ export function ProfileForm() {
     router.refresh();
   }
 
-  const err = (k: keyof Errors) => errors[k] ? <span id={`${k}-err`} className="error">{errors[k]}</span> : null;
-  const aria = (k: keyof Errors) => ({ "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `${k}-err` : undefined });
+  const err = (k: Field) => errors[k] ? <p id={`${k}-err`} className="text-sm font-semibold text-destructive">{errors[k]}</p> : null;
+  const aria = (k: Field) => ({ "aria-invalid": !!errors[k] || undefined, "aria-describedby": errors[k] ? `${k}-err` : undefined });
 
   return (
-    <form className="card stack" onSubmit={submit} noValidate>
-      <div className="field">
-        <label htmlFor="full_name">Name</label>
-        <input id="full_name" className="input" autoComplete="name" maxLength={80} value={form.full_name} onChange={set("full_name")} {...aria("full_name")} />
-        {err("full_name")}
-      </div>
-      <div className="field">
-        <label htmlFor="phone">Phone <span className="muted">(optional)</span></label>
-        <input id="phone" className="input" type="tel" inputMode="tel" autoComplete="tel" maxLength={14} value={form.phone} onChange={set("phone")} {...aria("phone")} />
-        {err("phone")}
-      </div>
-      <div className="field">
-        <label htmlFor="role">Role</label>
-        <select id="role" className="input" value={form.role} onChange={set("role")} {...aria("role")}>
-          <option value="">Choose…</option>
-          <option value="law_student">Law student</option>
-          <option value="junior_advocate">Junior advocate</option>
-          <option value="other">Other</option>
-        </select>
-        {err("role")}
-      </div>
-      <div className="field">
-        <label htmlFor="institution">College or court</label>
-        <input id="institution" className="input" maxLength={120} value={form.institution} onChange={set("institution")} {...aria("institution")} />
-        {err("institution")}
-      </div>
-      <div className="field">
-        <label htmlFor="city">City</label>
-        <input id="city" className="input" autoComplete="address-level2" maxLength={60} value={form.city} onChange={set("city")} {...aria("city")} />
-        {err("city")}
-      </div>
-      <div className="notice">
-        <label className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
-          <input id="consent" type="checkbox" checked={form.consent} onChange={set("consent")} style={{ width: 22, height: 22, marginTop: 2 }} {...aria("consent")} />
-          <span>I understand this is a prototype for a study and my usage is tracked to improve the product. I can delete my data at any time (<Link href="/privacy">privacy</Link>).</span>
-        </label>
-        {err("consent")}
-      </div>
-      {errors.form && <p className="error" role="alert">{errors.form}</p>}
-      <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Start"}</button>
-    </form>
+    <Card>
+      <CardContent>
+        <form className="space-y-4" onSubmit={submit} noValidate>
+          <div className="grid gap-2">
+            <Label htmlFor="full_name">Name</Label>
+            <Input id="full_name" autoComplete="name" maxLength={80} value={form.full_name} onChange={(e) => set("full_name", e.target.value)} {...aria("full_name")} />
+            {err("full_name")}
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="phone">Phone <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={14} value={form.phone} onChange={(e) => set("phone", e.target.value)} {...aria("phone")} />
+            {err("phone")}
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="role">Role</Label>
+            {/* Native picker: the phone's own list UI, and no extra JavaScript. */}
+            <NativeSelect id="role" className="w-full" value={form.role} onChange={(e) => set("role", e.target.value)} {...aria("role")}>
+              <NativeSelectOption value="" disabled>Choose…</NativeSelectOption>
+              <NativeSelectOption value="law_student">Law student</NativeSelectOption>
+              <NativeSelectOption value="junior_advocate">Junior advocate</NativeSelectOption>
+              <NativeSelectOption value="other">Other</NativeSelectOption>
+            </NativeSelect>
+            {err("role")}
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="institution">College or court</Label>
+            <Input id="institution" maxLength={120} value={form.institution} onChange={(e) => set("institution", e.target.value)} {...aria("institution")} />
+            {err("institution")}
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="city">City</Label>
+            <Input id="city" autoComplete="address-level2" maxLength={60} value={form.city} onChange={(e) => set("city", e.target.value)} {...aria("city")} />
+            {err("city")}
+          </div>
+          <div className="space-y-2 rounded-lg bg-muted p-3">
+            <div className="flex items-start gap-3">
+              <Checkbox id="consent" checked={form.consent} onCheckedChange={(v) => set("consent", v === true)} className="mt-0.5" {...aria("consent")} />
+              <Label htmlFor="consent" className="block text-base leading-snug font-normal">
+                <span>I understand this is a prototype for a study and my usage is tracked to improve the product. I can delete my data at any time (<Link href="/privacy" className="text-primary underline underline-offset-2">privacy</Link>).</span>
+              </Label>
+            </div>
+            {err("consent")}
+          </div>
+          {errors.form && <p role="alert" className="text-sm font-semibold text-destructive">{errors.form}</p>}
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? "Saving…" : "Start"}</Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

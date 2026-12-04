@@ -1,10 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { LoaderCircleIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableRow } from "@/components/ui/table";
 import { formatINR, type FeeRule } from "@/lib/legal";
 import { AnswerCard, type AnswerData } from "./AnswerCard";
-import { LoaderIcon } from "./icons";
 import { ModeToggle, useMode } from "./ModeToggle";
+import { PageHeading } from "./PageHeading";
 import { useTracker } from "./Tracker";
 
 type RuleOption = { id: string; category: "court_fee" | "stamp_duty"; label: string; value_label: string | null; needs_value: boolean };
@@ -41,48 +47,57 @@ export function FeesView({ rules }: { rules: RuleOption[] }) {
     finally { setBusy(false); }
   }
 
+  const group = (category: RuleOption["category"], label: string) => (
+    <NativeSelectOptGroup label={label}>
+      {rules.filter((r) => r.category === category).map((r) => <NativeSelectOption key={r.id} value={r.id}>{r.label}</NativeSelectOption>)}
+    </NativeSelectOptGroup>
+  );
+
   return (
-    <div className="stack">
-      <div><h1>Court fee / stamp duty</h1><p className="muted">Tamil Nadu estimates with the rule each figure comes from.</p></div>
+    <div className="space-y-4">
+      <PageHeading title="Court fee / stamp duty">Tamil Nadu estimates with the rule each figure comes from.</PageHeading>
       <ModeToggle mode={mode} onChange={setMode} />
-      <form className="stack" onSubmit={calculate} noValidate>
-        <div className="field">
-          <label htmlFor="rule">Case or document type</label>
-          <select id="rule" className="input" value={ruleId} onChange={(e) => { setRuleId(e.target.value); setResult(null); }}>
-            <option value="">Choose…</option>
-            <optgroup label="Court fee">
-              {rules.filter((r) => r.category === "court_fee").map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-            </optgroup>
-            <optgroup label="Stamp duty & registration">
-              {rules.filter((r) => r.category === "stamp_duty").map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-            </optgroup>
-          </select>
+      <form className="space-y-4" onSubmit={calculate} noValidate>
+        <div className="grid gap-2">
+          <Label htmlFor="rule">Case or document type</Label>
+          {/* Native picker: 29 options scroll best in the phone's own list UI. */}
+          <NativeSelect id="rule" className="w-full" value={ruleId} onChange={(e) => { setRuleId(e.target.value); setResult(null); setError(null); }}>
+            <NativeSelectOption value="" disabled>Choose…</NativeSelectOption>
+            {group("court_fee", "Court fee")}
+            {group("stamp_duty", "Stamp duty & registration")}
+          </NativeSelect>
         </div>
         {rule?.needs_value && (
-          <div className="field">
-            <label htmlFor="val">{rule.value_label}</label>
-            <input id="val" className="input" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. 500000" aria-describedby="val-hint" />
-            <span id="val-hint" className="hint">Rupees, numbers only.</span>
+          <div className="grid gap-2">
+            <Label htmlFor="val">{rule.value_label}</Label>
+            <Input id="val" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. 500000" aria-describedby="val-hint" />
+            <span id="val-hint" className="text-sm text-muted-foreground">Rupees, numbers only.</span>
           </div>
         )}
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? <LoaderIcon /> : "Estimate"}</button>
+        {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+        <Button type="submit" disabled={busy}>{busy ? <LoaderCircleIcon className="animate-spin" /> : "Estimate"}</Button>
       </form>
 
       {result && (
         <AnswerCard data={{ ...result, answer: `Estimated total: ₹${formatINR(result.result.total)}` }}>
-          <div className="table-wrap">
-            <table>
-              <tbody>
-                <tr><th scope="row">{result.result.mainLabel}</th><td>₹{formatINR(result.result.main)}{mode === "explain" && <div className="small muted">{result.result.mainBasis}</div>}</td></tr>
+          <div className="overflow-hidden rounded-lg border">
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableHead scope="row" className="bg-muted">{result.result.mainLabel}</TableHead>
+                  <TableCell className="whitespace-normal">₹{formatINR(result.result.main)}{mode === "explain" && <div className="text-sm text-muted-foreground">{result.result.mainBasis}</div>}</TableCell>
+                </TableRow>
                 {result.result.reg !== null && (
-                  <tr><th scope="row">Registration fee</th><td>₹{formatINR(result.result.reg)}{mode === "explain" && <div className="small muted">{result.result.regBasis}</div>}</td></tr>
+                  <TableRow>
+                    <TableHead scope="row" className="bg-muted">Registration fee</TableHead>
+                    <TableCell className="whitespace-normal">₹{formatINR(result.result.reg)}{mode === "explain" && <div className="text-sm text-muted-foreground">{result.result.regBasis}</div>}</TableCell>
+                  </TableRow>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-          {mode === "explain" && result.rule.note && <p className="small" style={{ marginTop: 8 }}>{result.rule.note}</p>}
-          <p className="small muted" style={{ marginTop: 8 }}>Estimate only. Check valuation rules and current notifications before filing.</p>
+          {mode === "explain" && result.rule.note && <p className="text-sm">{result.rule.note}</p>}
+          <p className="text-sm text-muted-foreground">Estimate only. Check valuation rules and current notifications before filing.</p>
         </AnswerCard>
       )}
     </div>

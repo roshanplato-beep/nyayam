@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { MessageSquareTextIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
@@ -115,14 +118,18 @@ export function Tracker({ children }: { children: React.ReactNode }) {
   return (
     <TrackerContext.Provider value={{ sessionId, track }}>
       {showSurvey && (
-        <div className="container" role="status">
-          <div className="notice row" style={{ justifyContent: "space-between" }}>
-            <span>You&apos;ve used Nyaya Voice 3 times — could you answer 10 quick questions?</span>
-            <span className="row">
-              <Link className="btn btn-primary" href="/feedback?trigger=third_session" onClick={dismissSurvey}>Give feedback</Link>
-              <button className="btn btn-ghost" onClick={dismissSurvey}>Later</button>
-            </span>
-          </div>
+        <div className="mx-auto max-w-xl px-4 pt-4" role="status">
+          <Alert role="note">
+            <MessageSquareTextIcon />
+            <AlertTitle>You&apos;ve used Nyaya Voice 3 times</AlertTitle>
+            <AlertDescription>
+              <p>Could you answer 10 quick questions? It takes about a minute.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button asChild><Link href="/feedback?trigger=third_session" onClick={dismissSurvey}>Give feedback</Link></Button>
+                <Button variant="ghost" onClick={dismissSurvey}>Later</Button>
+              </div>
+            </AlertDescription>
+          </Alert>
         </div>
       )}
       {children}

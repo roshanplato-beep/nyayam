@@ -99,6 +99,7 @@ Admin rights live in the database. `/admin` returns 404 for everyone else, and `
 ```
 app/                 pages + API routes (app/api/*)
 components/          client UI (VoiceHome, AnswerCard, Tracker, …)
+components/ui/       shadcn/ui components (radix-nova), resized to 44px+ touch targets
 lib/                 server logic: rag, gemini, sarvam, security, validation, legal (pure)
 data/                the seeded legal dataset (JSON)
 supabase/migrations/ schema, RLS policies, functions
@@ -106,6 +107,17 @@ scripts/seed.mjs     dataset → embeddings → Supabase
 design-system/       UI tokens generated with the ui-ux-pro-max skill
 proxy.ts             CSP nonce, same-origin API guard, session refresh/timeout
 ```
+
+## UI and phone performance
+- **UI:** shadcn/ui (Radix) with Tailwind CSS 4. Theme tokens in `app/globals.css` follow `design-system/nyaya-voice/MASTER.md`. Dark mode follows the phone's setting.
+- **Built for cheap Android phones on slow networks:**
+  - The menu's dropdown code loads only when the menu is tapped.
+  - Pickers use the phone's native select.
+  - The Quick/Explain switch uses plain buttons instead of Radix.
+  - No backdrop blur, no web fonts for body text, safe-area insets respected, no tap delay.
+  - An installable web-app manifest is included.
+- **Page weight** (first load, gzip): about 193–206 KB of JavaScript (about 155 KB of that is React and Next.js) plus 11 KB of CSS.
+- Install shadcn components by hand (`components/ui/*`). The shadcn CLI's dependency install fails under npm 12 (`EALLOWSCRIPTS`).
 
 ## How the metrics are defined
 - **Session**: starts when the app opens. A new session begins after 30 minutes without activity. Time counts only while the tab is visible (heartbeat every 30 seconds).

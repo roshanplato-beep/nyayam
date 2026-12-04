@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SURVEY } from "@/lib/survey";
 import { useTracker } from "./Tracker";
 
@@ -20,7 +24,7 @@ export function SurveyForm({ trigger }: { trigger: "third_session" | "button" })
     e.preventDefault();
     if (missing.length) {
       setError(`Please answer question ${SURVEY.findIndex((q) => q.id === missing[0]!.id) + 1}.`);
-      document.getElementById(missing[0]!.id)?.focus();
+      document.getElementById(missing[0]!.id)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     setBusy(true); setError(null);
@@ -34,31 +38,42 @@ export function SurveyForm({ trigger }: { trigger: "third_session" | "button" })
 
   if (done) {
     return (
-      <div className="card" role="status">
-        <h2>Thank you!</h2>
-        <p>Your answers help decide what to build next.</p>
-        <Link className="btn btn-primary" href="/">Back to asking</Link>
-      </div>
+      <Card role="status">
+        <CardHeader>
+          <CardTitle className="text-xl">Thank you!</CardTitle>
+          <CardDescription>Your answers help decide what to build next.</CardDescription>
+        </CardHeader>
+        <CardContent><Button asChild><Link href="/">Back to asking</Link></Button></CardContent>
+      </Card>
     );
   }
 
   return (
-    <form className="stack" onSubmit={submit} noValidate>
+    <form className="space-y-4" onSubmit={submit} noValidate>
       {SURVEY.map((q, i) => (
-        <fieldset key={q.id} className="card">
-          <legend id={q.id} tabIndex={-1}>{i + 1}. {q.text}</legend>
-          <div className="options">
-            {q.options.map((opt) => (
-              <label key={opt} className="option">
-                <input type="radio" name={q.id} value={opt} checked={answers[q.id] === opt} onChange={() => setAnswers((a) => ({ ...a, [q.id]: opt }))} />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Card key={q.id} id={q.id} className="gap-3 scroll-mt-20">
+          <CardHeader>
+            <CardTitle id={`${q.id}-label`} className="font-sans text-base font-semibold">{i + 1}. {q.text}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RadioGroup aria-labelledby={`${q.id}-label`} value={answers[q.id] ?? ""} onValueChange={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))} className="gap-2">
+              {q.options.map((opt) => {
+                const id = `${q.id}-${opt}`;
+                return (
+                  <Label key={opt} htmlFor={id}
+                    className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 text-base font-normal active:bg-muted has-data-[state=checked]:border-primary has-data-[state=checked]:ring-1 has-data-[state=checked]:ring-primary">
+                    <RadioGroupItem id={id} value={opt} />{opt}
+                  </Label>
+                );
+              })}
+            </RadioGroup>
+          </CardContent>
+        </Card>
       ))}
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Submitting…" : `Submit (${SURVEY.length - missing.length}/${SURVEY.length} answered)`}</button>
+      {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>
+        {busy ? "Submitting…" : `Submit (${SURVEY.length - missing.length}/${SURVEY.length} answered)`}
+      </Button>
     </form>
   );
 }

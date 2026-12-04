@@ -7,5 +7,5 @@ export const metadata = { title: "What do I file next? — Nyaya Voice" };
 export default async function NextPage() {
   await requireProfile();
   const stages = dataset.stages.map(({ id, track, label }) => ({ id, track, label }));
-  return <div className="container"><NextView stages={stages} /></div>;
+  return <div className="mx-auto w-full max-w-xl px-4 py-4"><NextView stages={stages} /></div>;
 }

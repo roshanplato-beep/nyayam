@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertIcon, BookIcon, LoaderIcon, PlayIcon, ReplayIcon, StopIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
+import { BookOpenIcon, LoaderCircleIcon, PlayIcon, RotateCcwIcon, SquareIcon, ThumbsDownIcon, ThumbsUpIcon, TriangleAlertIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { useTracker } from "./Tracker";
 
 export type Citation = { id: string; title: string; source_ref: string };
@@ -24,6 +28,7 @@ export function AnswerCard({ data, speak = false, autoPlay = false, children }: 
   children?: React.ReactNode;
 }) {
   const { track } = useTracker();
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
   const listened = useRef(0);
@@ -51,7 +56,7 @@ export function AnswerCard({ data, speak = false, autoPlay = false, children }: 
   }, []);
 
   const load = useCallback(async () => {
-    if (!answerId || data.not_sure && !data.answer) return;
+    if (!answerId) return;
     setAudioState("loading");
     try {
       const res = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answer_id: answerId }) });
@@ -59,13 +64,20 @@ export function AnswerCard({ data, speak = false, autoPlay = false, children }: 
       const blob = await res.blob();
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       urlRef.current = URL.createObjectURL(blob);
-      const a = audioRef.current!;
-      a.src = urlRef.current;
+      audioRef.current!.src = urlRef.current;
       await startPlayback();
     } catch {
       setAudioState("error");
     }
-  }, [answerId, data.not_sure, data.answer, startPlayback]);
+  }, [answerId, startPlayback]);
+
+  // On a phone the answer appears below the big mic; bring it into view so it isn't missed.
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || el.getBoundingClientRect().top < window.innerHeight * 0.55) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [answerId]);
 
   // New answer: reset, optionally auto-play. On change/unmount, count an unfinished playback as a skip.
   useEffect(() => {
@@ -120,25 +132,32 @@ export function AnswerCard({ data, speak = false, autoPlay = false, children }: 
   const heard = data.transcript ?? data.question;
 
   return (
-    <section className="card" aria-labelledby="answer-heading" aria-live="polite">
-      <h2 id="answer-heading" className="sr-only">Answer</h2>
-      {heard && <p className="question-echo">“{heard}”</p>}
-      {data.not_sure && (
-        <p><span className="badge badge-warn"><AlertIcon size={14} /> Not in our dataset</span></p>
-      )}
-      <p className="answer-text" lang={data.language?.slice(0, 2)}>{data.answer}</p>
-      {children}
+    <Card ref={cardRef} aria-live="polite" aria-label="Answer" className="scroll-mt-20 gap-4">
+      <CardContent className="space-y-3">
+        {heard && <p className="text-muted-foreground italic">“{heard}”</p>}
+        {data.not_sure && (
+          <Badge className="gap-1 bg-warning text-warning-foreground"><TriangleAlertIcon className="size-3.5" /> Not in our dataset</Badge>
+        )}
+        <p className="text-[1.05rem] leading-relaxed whitespace-pre-line" lang={data.language?.slice(0, 2)}>{data.answer}</p>
+        {children}
 
-      {data.citations.length > 0 && (
-        <>
-          <h3 className="small muted" style={{ margin: "12px 0 0" }}>Sources</h3>
-          <ul className="citations">
-            {data.citations.map((c) => (
-              <li key={c.id}><BookIcon size={16} /><span><strong>{c.source_ref}</strong>{c.title && c.title !== c.source_ref ? <span className="muted"> — {c.title}</span> : null}</span></li>
-            ))}
-          </ul>
-        </>
-      )}
+        {data.citations.length > 0 && (
+          <div className="space-y-2 pt-1">
+            <h3 className="font-sans text-sm font-semibold text-muted-foreground">Sources</h3>
+            <ul className="grid gap-2">
+              {data.citations.map((c) => (
+                <li key={c.id} className="flex items-start gap-2 rounded-md bg-muted px-3 py-2 text-sm">
+                  <BookOpenIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <span>
+                    <strong>{c.source_ref}</strong>
+                    {c.title && c.title !== c.source_ref && <span className="text-muted-foreground"> — {c.title}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </CardContent>
 
       <audio
         ref={audioRef}
@@ -150,28 +169,28 @@ export function AnswerCard({ data, speak = false, autoPlay = false, children }: 
         hidden
       />
 
-      <div className="actions">
-        {speak && answerId && (
-          audioState === "playing" ? (
-            <button className="btn" onClick={stop}><StopIcon size={20} /> Stop</button>
-          ) : audioState === "loading" ? (
-            <button className="btn" disabled><LoaderIcon size={20} /> Loading voice…</button>
-          ) : audioState === "idle" || audioState === "error" ? (
-            <button className="btn" onClick={load}><PlayIcon size={20} /> {audioState === "error" ? "Voice unavailable — retry" : "Listen"}</button>
-          ) : (
-            <button className="btn" onClick={replay}><ReplayIcon size={20} /> Replay</button>
-          )
-        )}
-        {answerId && (
-          <span className="row" style={{ marginLeft: "auto" }} role="group" aria-label="Was this helpful?">
-            <button className="btn icon-btn" aria-pressed={rating === 1} aria-label="Helpful" onClick={() => rate(1)}
-              style={rating === 1 ? { color: "var(--color-success)", borderColor: "currentColor" } : undefined}><ThumbUpIcon /></button>
-            <button className="btn icon-btn" aria-pressed={rating === -1} aria-label="Not helpful" onClick={() => rate(-1)}
-              style={rating === -1 ? { color: "var(--color-destructive)", borderColor: "currentColor" } : undefined}><ThumbDownIcon /></button>
-          </span>
-        )}
-      </div>
-      {rating !== null && <p className="small muted" role="status" style={{ marginTop: 8 }}>Thanks — noted.</p>}
-    </section>
+      {answerId && (
+        <CardFooter className="flex-wrap gap-2 border-t pt-4">
+          {speak && (
+            audioState === "playing" ? (
+              <Button variant="outline" onClick={stop}><SquareIcon /> Stop</Button>
+            ) : audioState === "loading" ? (
+              <Button variant="outline" disabled><LoaderCircleIcon className="animate-spin" /> Loading voice…</Button>
+            ) : audioState === "idle" || audioState === "error" ? (
+              <Button variant="outline" onClick={load}><PlayIcon /> {audioState === "error" ? "Voice unavailable — retry" : "Listen"}</Button>
+            ) : (
+              <Button variant="outline" onClick={replay}><RotateCcwIcon /> Replay</Button>
+            )
+          )}
+          <div className="ml-auto flex gap-2" role="group" aria-label="Was this helpful?">
+            <Button variant="outline" size="icon" aria-label="Helpful" aria-pressed={rating === 1} onClick={() => rate(1)}
+              className={cn(rating === 1 && "border-success text-success")}><ThumbsUpIcon /></Button>
+            <Button variant="outline" size="icon" aria-label="Not helpful" aria-pressed={rating === -1} onClick={() => rate(-1)}
+              className={cn(rating === -1 && "border-destructive text-destructive")}><ThumbsDownIcon /></Button>
+          </div>
+          {rating !== null && <p role="status" className="w-full text-sm text-muted-foreground">Thanks — noted.</p>}
+        </CardFooter>
+      )}
+    </Card>
   );
 }

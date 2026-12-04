@@ -1,6 +1,10 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { DownloadIcon } from "lucide-react";
 import { Bars } from "@/components/Bars";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { audit, clientIp } from "@/lib/security";
 import { supabaseServer } from "@/lib/supabase";
 import { SURVEY } from "@/lib/survey";
@@ -8,6 +12,12 @@ import { requireProfile } from "@/lib/viewer";
 
 export const metadata = { title: "Admin — Nyaya Voice" };
 
+type User = {
+  id: string; full_name: string; role: string; institution: string; city: string;
+  first_seen: string | null; last_seen: string | null; days_since_last: number | null;
+  sessions: number; total_minutes: number; avg_session_minutes: number | null; sessions_per_week: number;
+  questions: number; not_sure: number;
+};
 type Metrics = {
   generated_at: string;
   totals: Record<string, number | null>;
@@ -20,12 +30,7 @@ type Metrics = {
   inputs: Record<string, number>;
   listening: { listens: number; avg_seconds: number | null; completion_rate: number | null; replays: number; skips: number };
   survey: Record<string, Record<string, number>>;
-  users: {
-    id: string; full_name: string; role: string; institution: string; city: string;
-    first_seen: string | null; last_seen: string | null; days_since_last: number | null;
-    sessions: number; total_minutes: number; avg_session_minutes: number | null; sessions_per_week: number;
-    questions: number; not_sure: number;
-  }[];
+  users: User[];
 };
 
 const FEATURE_LABEL: Record<string, string> = {
@@ -48,7 +53,7 @@ export default async function AdminPage() {
 
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("admin_metrics");
-  if (error || !data) return <div className="container"><p className="error">Could not load metrics.</p></div>;
+  if (error || !data) return <div className="mx-auto max-w-xl px-4 py-4"><p className="font-semibold text-destructive">Could not load metrics.</p></div>;
   const m = data as Metrics;
   const t = m.totals;
 
@@ -57,21 +62,32 @@ export default async function AdminPage() {
     ["Avg session (min)", t.avg_session_minutes], ["Total time (h)", t.total_hours], ["Questions", t.questions],
     ["“Not sure” replies", t.not_sure], ["Thumbs up", t.thumbs_up], ["Thumbs down", t.thumbs_down], ["Surveys", t.surveys],
   ];
+  const listening: [string, string | number][] = [
+    ["Plays reported", m.listening.listens],
+    ["Avg seconds listened", m.listening.avg_seconds ?? "—"],
+    ["Listened to the end", m.listening.completion_rate !== null ? `${Math.round(m.listening.completion_rate * 100)}%` : "—"],
+    ["Replays / skips", `${m.listening.replays} / ${m.listening.skips}`],
+  ];
 
   return (
-    <div className="container wide stack">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1 style={{ margin: 0 }}>Study dashboard</h1>
-        <span className="small muted">Updated {new Date(m.generated_at).toLocaleString("en-IN")}</span>
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl">Study dashboard</h1>
+        <span className="text-sm text-muted-foreground">Updated {new Date(m.generated_at).toLocaleString("en-IN")}</span>
       </div>
 
-      <section aria-label="Key numbers" className="kpis">
+      <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {kpis.map(([label, value]) => (
-          <div key={label} className="kpi"><div className="v">{value ?? 0}</div><div className="l">{label}</div></div>
+          <Card key={label} className="gap-1 py-4">
+            <CardContent className="px-4">
+              <div className="font-heading text-3xl font-semibold tabular-nums">{value ?? 0}</div>
+              <div className="text-sm text-muted-foreground">{label}</div>
+            </CardContent>
+          </Card>
         ))}
       </section>
 
-      <div className="grid-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <Bars title="Retention (returned on/after day N)" max={100}
           items={m.retention.map((r) => ({
             label: `Day ${r.day}`,
@@ -84,54 +100,91 @@ export default async function AdminPage() {
         <Bars title="Language detected" items={toItems(m.languages)} />
         <Bars title="Mode chosen" items={toItems(m.modes, { quick: "Quick", explain: "Explain" })} />
         <Bars title="Input type" items={toItems(m.inputs, { voice: "Voice", text: "Typed", select: "Picked from list" })} />
-        <div className="card">
-          <h3>Voice answers listened</h3>
-          <dl className="stack">
-            <div><dt className="muted small">Plays reported</dt><dd style={{ margin: 0 }}>{m.listening.listens}</dd></div>
-            <div><dt className="muted small">Average seconds listened</dt><dd style={{ margin: 0 }}>{m.listening.avg_seconds ?? "—"}</dd></div>
-            <div><dt className="muted small">Listened to the end</dt><dd style={{ margin: 0 }}>{m.listening.completion_rate !== null ? `${Math.round(m.listening.completion_rate * 100)}%` : "—"}</dd></div>
-            <div><dt className="muted small">Replays / skips</dt><dd style={{ margin: 0 }}>{m.listening.replays} / {m.listening.skips}</dd></div>
-          </dl>
-        </div>
+        <Card className="gap-3">
+          <CardHeader><CardTitle className="font-sans text-base font-semibold">Voice answers listened</CardTitle></CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-2 gap-3">
+              {listening.map(([label, value]) => (
+                <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-lg font-semibold tabular-nums">{value}</dd></div>
+              ))}
+            </dl>
+          </CardContent>
+        </Card>
       </div>
 
-      <section className="stack">
-        <h2>Survey</h2>
-        <div className="grid-2">
+      <section className="space-y-3">
+        <h2 className="text-xl">Survey</h2>
+        <div className="grid gap-4 md:grid-cols-2">
           {SURVEY.map((q, i) => (
             <Bars key={q.id} title={`${i + 1}. ${q.text}`} items={q.options.map((o) => ({ label: o, value: m.survey?.[q.id]?.[o] ?? 0 }))} />
           ))}
         </div>
       </section>
 
-      <section className="stack">
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <h2 style={{ margin: 0 }}>Users</h2>
-          <div className="row">
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl">Users</h2>
+          <div className="flex flex-wrap gap-2">
             {(["users", "sessions", "answers", "events", "surveys"] as const).map((d) => (
-              <a key={d} className="btn" href={`/api/admin/export?dataset=${d}`} download>CSV: {d}</a>
+              <Button key={d} variant="outline" size="sm" asChild>
+                <a href={`/api/admin/export?dataset=${d}`} download><DownloadIcon /> {d}.csv</a>
+              </Button>
             ))}
           </div>
         </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th><th>Role</th><th>College / court</th><th>City</th><th>First seen</th><th>Last seen</th>
-                <th>Days since</th><th>Sessions</th><th>Per week</th><th>Total min</th><th>Avg min</th><th>Questions</th><th>Not sure</th>
-              </tr>
-            </thead>
-            <tbody>
+
+        {/* Phones: one card per user. Wider screens: the full table. */}
+        <ul className="grid gap-3 md:hidden">
+          {m.users.map((u) => (
+            <li key={u.id}>
+              <Card className="gap-2 py-4">
+                <CardContent className="space-y-2 px-4">
+                  <div>
+                    <div className="font-semibold">{u.full_name}</div>
+                    <div className="text-sm text-muted-foreground">{u.role.replace("_", " ")} · {u.institution} · {u.city}</div>
+                  </div>
+                  <dl className="grid grid-cols-3 gap-2 text-sm">
+                    <div><dt className="text-muted-foreground">Sessions</dt><dd className="font-semibold">{u.sessions}</dd></div>
+                    <div><dt className="text-muted-foreground">Minutes</dt><dd className="font-semibold">{u.total_minutes}</dd></div>
+                    <div><dt className="text-muted-foreground">Questions</dt><dd className="font-semibold">{u.questions}</dd></div>
+                    <div><dt className="text-muted-foreground">Last seen</dt><dd className="font-semibold">{date(u.last_seen)}</dd></div>
+                    <div><dt className="text-muted-foreground">Days since</dt><dd className="font-semibold">{u.days_since_last ?? "—"}</dd></div>
+                    <div><dt className="text-muted-foreground">Not sure</dt><dd className="font-semibold">{u.not_sure}</dd></div>
+                  </dl>
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-hidden rounded-xl border md:block">
+          <Table>
+            <TableHeader className="bg-muted">
+              <TableRow>
+                {["Name", "Role", "College / court", "City", "First seen", "Last seen", "Days since", "Sessions", "Per week", "Total min", "Avg min", "Questions", "Not sure"].map((c) => (
+                  <TableHead key={c}>{c}</TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {m.users.map((u) => (
-                <tr key={u.id}>
-                  <td>{u.full_name}</td><td>{u.role.replace("_", " ")}</td><td>{u.institution}</td><td>{u.city}</td>
-                  <td>{date(u.first_seen)}</td><td>{date(u.last_seen)}</td><td>{u.days_since_last ?? "—"}</td>
-                  <td>{u.sessions}</td><td>{u.sessions_per_week}</td><td>{u.total_minutes}</td><td>{u.avg_session_minutes ?? "—"}</td>
-                  <td>{u.questions}</td><td>{u.not_sure}</td>
-                </tr>
+                <TableRow key={u.id}>
+                  <TableCell className="font-medium">{u.full_name}</TableCell>
+                  <TableCell>{u.role.replace("_", " ")}</TableCell>
+                  <TableCell>{u.institution}</TableCell>
+                  <TableCell>{u.city}</TableCell>
+                  <TableCell>{date(u.first_seen)}</TableCell>
+                  <TableCell>{date(u.last_seen)}</TableCell>
+                  <TableCell>{u.days_since_last ?? "—"}</TableCell>
+                  <TableCell>{u.sessions}</TableCell>
+                  <TableCell>{u.sessions_per_week}</TableCell>
+                  <TableCell>{u.total_minutes}</TableCell>
+                  <TableCell>{u.avg_session_minutes ?? "—"}</TableCell>
+                  <TableCell>{u.questions}</TableCell>
+                  <TableCell>{u.not_sure}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </div>

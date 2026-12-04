@@ -1,0 +1,173 @@
+{
+  "_meta": {
+    "description": "'What do I file next?' — case stages with next steps, likely registry objections (ids in objections.json) and limitation entries (ids in limitation.json).",
+    "review_status": "AI-assisted draft of general procedure. Verify against the bare Acts and current court practice.",
+    "updated": "2026-12-04"
+  },
+  "stages": [
+    {
+      "id": "civ-pre-suit", "track": "civil", "label": "Client wants to sue — nothing filed yet",
+      "next_steps": [
+        { "step": "Send a legal notice (mandatory 2-month notice if suing the Government or a public officer).", "source_ref": "CPC 1908, s.80" },
+        { "step": "Check limitation for the type of suit before drafting.", "source_ref": "Limitation Act 1963, Schedule" },
+        { "step": "Value the suit and compute court fee; identify the court with pecuniary and territorial jurisdiction.", "source_ref": "TN Court-Fees and Suits Valuation Act 1955; CPC ss.15–20" },
+        { "step": "Draft the plaint with cause title, cause of action, jurisdiction, valuation and relief paragraphs, and list of documents.", "source_ref": "CPC O.VII R.1, O.VII R.14" }
+      ],
+      "objections": ["obj-court-fee", "obj-valuation", "obj-jurisdiction", "obj-cause-title", "obj-verification", "obj-vakalat"],
+      "limitation": ["lim-art113", "lim-money", "lim-art54", "lim-art65", "lim-s80"]
+    },
+    {
+      "id": "civ-suit-filed", "track": "civil", "label": "Plaint filed and numbered (plaintiff's side)",
+      "next_steps": [
+        { "step": "Pay process fee/batta and file address forms so summons can issue to defendants.", "source_ref": "CPC O.V; Civil Rules of Practice (TN)" },
+        { "step": "If urgent interim relief is needed, file an interlocutory application for temporary injunction with an affidavit.", "source_ref": "CPC O.XXXIX R.1–2" },
+        { "step": "Track service of summons; if not served, take steps for substituted service.", "source_ref": "CPC O.V R.20" }
+      ],
+      "objections": ["obj-copies", "obj-affidavit"],
+      "limitation": ["lim-ws", "lim-caveat"]
+    },
+    {
+      "id": "civ-summons-received", "track": "civil", "label": "Client is a defendant — summons received",
+      "next_steps": [
+        { "step": "File vakalat and appear on the hearing date.", "source_ref": "CPC O.III" },
+        { "step": "File the written statement within 30 days of service (outer limit 90 days; 120 days strictly in commercial suits), with any set-off or counter-claim.", "source_ref": "CPC O.VIII R.1, R.6, R.6A" },
+        { "step": "If there is a counter-claim, pay court fee on it.", "source_ref": "TN Court-Fees and Suits Valuation Act 1955, Sch. I Art. 1" }
+      ],
+      "objections": ["obj-vakalat", "obj-court-fee", "obj-verification"],
+      "limitation": ["lim-ws"]
+    },
+    {
+      "id": "civ-ex-parte", "track": "civil", "label": "Ex parte decree passed against client",
+      "next_steps": [
+        { "step": "Apply to set aside the ex parte decree, showing summons was not duly served or sufficient cause for absence.", "source_ref": "CPC O.IX R.13" },
+        { "step": "Alternatively (or additionally) consider a regular appeal against the decree.", "source_ref": "CPC s.96(2)" },
+        { "step": "If filed late, file a delay condonation petition with an affidavit.", "source_ref": "Limitation Act 1963, s.5" }
+      ],
+      "objections": ["obj-limitation", "obj-affidavit", "obj-certified-copy"],
+      "limitation": ["lim-art123", "lim-art116b", "lim-art116a"]
+    },
+    {
+      "id": "civ-dismissed-default", "track": "civil", "label": "Suit dismissed for default",
+      "next_steps": [
+        { "step": "File a restoration application under O.IX R.9 with an affidavit explaining the absence.", "source_ref": "CPC O.IX R.9" },
+        { "step": "If beyond 30 days, add a delay condonation petition.", "source_ref": "Limitation Act 1963, s.5" }
+      ],
+      "objections": ["obj-limitation", "obj-affidavit"],
+      "limitation": ["lim-art122"]
+    },
+    {
+      "id": "civ-decree", "track": "civil", "label": "Final judgment and decree passed by trial court",
+      "next_steps": [
+        { "step": "Apply for a certified copy of the judgment and decree immediately (the time is excluded under s.12).", "source_ref": "Limitation Act 1963, s.12" },
+        { "step": "Losing side: file a first appeal (to the District Court or High Court depending on value) with grounds in numbered paragraphs.", "source_ref": "CPC s.96, O.XLI R.1" },
+        { "step": "Consider review if there is an error apparent on the face of the record.", "source_ref": "CPC s.114, O.XLVII" },
+        { "step": "Winning side: file an execution petition once the decree is enforceable.", "source_ref": "CPC O.XXI" }
+      ],
+      "objections": ["obj-certified-copy", "obj-court-fee", "obj-grounds", "obj-limitation", "obj-translation"],
+      "limitation": ["lim-art116a", "lim-art116b", "lim-art124", "lim-art136"]
+    },
+    {
+      "id": "civ-first-appeal-lost", "track": "civil", "label": "First appeal dismissed",
+      "next_steps": [
+        { "step": "Second appeal to the High Court only on a substantial question of law — frame the questions of law precisely.", "source_ref": "CPC s.100" },
+        { "step": "If the first appeal was decided by the High Court, consider a Letters Patent appeal (where maintainable) or SLP.", "source_ref": "Limitation Act 1963, Art. 117; Supreme Court Rules 2013" }
+      ],
+      "objections": ["obj-certified-copy", "obj-grounds", "obj-court-fee", "obj-translation"],
+      "limitation": ["lim-sec100", "lim-art117", "lim-slp"]
+    },
+    {
+      "id": "civ-party-died", "track": "civil", "label": "A party died during the suit/appeal",
+      "next_steps": [
+        { "step": "File a petition to bring the legal representatives on record with a memo of LRs and death details.", "source_ref": "CPC O.XXII R.3–4" },
+        { "step": "If 90 days have passed, also file petitions to set aside abatement and to condone delay.", "source_ref": "CPC O.XXII R.9; Limitation Act 1963, s.5" }
+      ],
+      "objections": ["obj-cause-title", "obj-limitation", "obj-affidavit"],
+      "limitation": ["lim-art120"]
+    },
+    {
+      "id": "crl-fir-refused", "track": "criminal", "label": "Police refused to register FIR",
+      "next_steps": [
+        { "step": "Send the information in writing to the Superintendent of Police.", "source_ref": "BNSS 2023, s.173(4)" },
+        { "step": "If no action, apply to the Magistrate for a direction to investigate, supported by an affidavit.", "source_ref": "BNSS 2023, s.175(3)" },
+        { "step": "Alternatively, file a private complaint before the Magistrate.", "source_ref": "BNSS 2023, s.223" }
+      ],
+      "objections": ["obj-affidavit", "obj-jurisdiction", "obj-new-law"],
+      "limitation": ["lim-bnss514"]
+    },
+    {
+      "id": "crl-arrest-feared", "track": "criminal", "label": "FIR registered — client fears arrest",
+      "next_steps": [
+        { "step": "Get the FIR copy (crime number, police station, sections). Check whether a s.35(3) notice route applies (offences up to 7 years).", "source_ref": "BNSS 2023, s.35(3)" },
+        { "step": "File an anticipatory bail petition before the Sessions Court or High Court.", "source_ref": "BNSS 2023, s.482" },
+        { "step": "If the FIR is an abuse of process, consider a quash petition in the High Court.", "source_ref": "BNSS 2023, s.528" }
+      ],
+      "objections": ["obj-fir-copy", "obj-earlier-petitions", "obj-new-law", "obj-vakalat"],
+      "limitation": []
+    },
+    {
+      "id": "crl-arrested", "track": "criminal", "label": "Client arrested and remanded",
+      "next_steps": [
+        { "step": "Check that grounds of arrest were given and that the client was produced within 24 hours.", "source_ref": "BNSS 2023, ss.47, 58" },
+        { "step": "File a bail petition before the Magistrate; if refused or for serious offences, before the Sessions Court / High Court.", "source_ref": "BNSS 2023, ss.480, 483" },
+        { "step": "Track the 60/90-day period — if no chargesheet is filed in time, apply for default bail immediately.", "source_ref": "BNSS 2023, s.187(3)" }
+      ],
+      "objections": ["obj-fir-copy", "obj-earlier-petitions", "obj-new-law"],
+      "limitation": ["lim-default-bail"]
+    },
+    {
+      "id": "crl-chargesheet", "track": "criminal", "label": "Chargesheet filed — case taken on file",
+      "next_steps": [
+        { "step": "Ensure copies of the police report and documents are supplied within 14 days.", "source_ref": "BNSS 2023, s.230" },
+        { "step": "File a discharge petition within 60 days (from commitment in Sessions cases; from supply of copies in warrant cases).", "source_ref": "BNSS 2023, ss.250, 262" },
+        { "step": "Consider plea bargaining (within 30 days of charge) or compounding where available.", "source_ref": "BNSS 2023, ss.289–290, 359" }
+      ],
+      "objections": ["obj-new-law"],
+      "limitation": ["lim-bnss250", "lim-bnss262"]
+    },
+    {
+      "id": "crl-convicted", "track": "criminal", "label": "Client convicted by trial court",
+      "next_steps": [
+        { "step": "Apply for a certified copy of the judgment.", "source_ref": "BNSS 2023, s.404; Limitation Act 1963, s.12" },
+        { "step": "File a criminal appeal with a petition to suspend the sentence and release on bail.", "source_ref": "BNSS 2023, ss.415, 430" }
+      ],
+      "objections": ["obj-certified-copy", "obj-limitation", "obj-grounds", "obj-new-law"],
+      "limitation": ["lim-art115-hc", "lim-art115-other", "lim-art115-death"]
+    },
+    {
+      "id": "crl-acquitted", "track": "criminal", "label": "Accused acquitted — complainant/victim/State wants to appeal",
+      "next_steps": [
+        { "step": "State: appeal against acquittal (leave of the High Court where required).", "source_ref": "BNSS 2023, s.419" },
+        { "step": "Victim: appeal under the proviso to s.413 against acquittal, conviction for a lesser offence or inadequate compensation.", "source_ref": "BNSS 2023, s.413 proviso" }
+      ],
+      "objections": ["obj-certified-copy", "obj-limitation", "obj-grounds"],
+      "limitation": ["lim-art114"]
+    },
+    {
+      "id": "crl-revision", "track": "criminal", "label": "Final (non-interlocutory) order of a criminal court to be challenged",
+      "next_steps": [
+        { "step": "File a criminal revision before the Sessions Court or High Court. No revision lies against interlocutory orders.", "source_ref": "BNSS 2023, ss.438, 442" }
+      ],
+      "objections": ["obj-certified-copy", "obj-limitation", "obj-new-law"],
+      "limitation": ["lim-art131"]
+    },
+    {
+      "id": "crl-cheque", "track": "criminal", "label": "Client's cheque bounced (s.138 NI Act)",
+      "next_steps": [
+        { "step": "Send a statutory demand notice within 30 days of receiving the bank's return memo.", "source_ref": "NI Act 1881, s.138 proviso (b)" },
+        { "step": "Wait 15 days from receipt of the notice for payment.", "source_ref": "NI Act 1881, s.138 proviso (c)" },
+        { "step": "File the complaint before the Magistrate within 1 month after the 15 days expire, with the cheque, return memo, notice and postal proof.", "source_ref": "NI Act 1881, s.142(1)(b)" }
+      ],
+      "objections": ["obj-jurisdiction", "obj-affidavit", "obj-limitation"],
+      "limitation": ["lim-ni138"]
+    },
+    {
+      "id": "crl-quash", "track": "criminal", "label": "FIR or proceedings are an abuse of process",
+      "next_steps": [
+        { "step": "File a quash petition in the Madras High Court with the FIR/chargesheet and grounds.", "source_ref": "BNSS 2023, s.528" },
+        { "step": "Seek interim stay of investigation/proceedings if justified.", "source_ref": "BNSS 2023, s.528" }
+      ],
+      "objections": ["obj-fir-copy", "obj-earlier-petitions", "obj-new-law", "obj-translation"],
+      "limitation": []
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "description": "Common registry (filing section) objections raised when papers are filed in the Madras High Court and Tamil Nadu subordinate courts, with how to cure them.",
+    "sources": [
+      "Madras High Court Appellate Side Rules and Original Side Rules",
+      "Civil Rules of Practice (Tamil Nadu)",
+      "Criminal Rules of Practice, Tamil Nadu, 2019",
+      "Tamil Nadu Court-Fees and Suits Valuation Act, 1955",
+      "Tamil Nadu Advocates' Welfare Fund Act, 1987"
+    ],
+    "review_status": "Practice notes compiled from general filing practice (AI-assisted). Registry practice changes — confirm with the current filing checklist of the court concerned.",
+    "updated": "2026-12-04"
+  },
+  "entries": [
+    { "id": "obj-court-fee", "title": "Insufficient or wrong court fee", "fix": "Recompute the fee under the TN Court-Fees and Suits Valuation Act (check valuation section and Schedule article) and pay the deficit.", "applies_to": ["plaint", "appeal", "petition"], "source_ref": "TN Court-Fees and Suits Valuation Act 1955, ss.12, 25, Sch. I & II" },
+    { "id": "obj-valuation", "title": "Valuation not shown or not in accordance with the Act", "fix": "Add a valuation paragraph stating the value for jurisdiction and for court fee, with the section of the Act relied on. For immovable property, explain if a value below the guideline value is used.", "applies_to": ["plaint", "appeal"], "source_ref": "TN Court-Fees and Suits Valuation Act 1955, s.7 (as amended 2017)" },
+    { "id": "obj-vakalat", "title": "Vakalat not filed / not properly executed / welfare fund stamp missing", "fix": "File the vakalatnama signed by the party and accepted by the advocate, with the court fee and Advocates' Welfare Fund stamp affixed.", "applies_to": ["all"], "source_ref": "TN Court-Fees and Suits Valuation Act 1955, Sch. II Art. 16; TN Advocates' Welfare Fund Act 1987" },
+    { "id": "obj-certified-copy", "title": "Certified copy of the impugned order/decree not filed", "fix": "File the certified copy (or obtain leave to dispense with it by a petition, where the rules permit). Note the copy application and ready dates for the s.12 exclusion.", "applies_to": ["appeal", "revision"], "source_ref": "CPC O.XLI R.1; Limitation Act 1963, s.12" },
+    { "id": "obj-limitation", "title": "Filed beyond time — no delay condonation petition", "fix": "File a petition under s.5 Limitation Act with an affidavit explaining each day of delay, and state the number of days of delay correctly.", "applies_to": ["appeal", "revision", "petition"], "source_ref": "Limitation Act 1963, s.5" },
+    { "id": "obj-cause-title", "title": "Cause title incomplete or not matching the lower court", "fix": "Give full names, parentage, age and addresses of all parties; rank parties consistently with the lower court record; describe deceased parties and legal representatives.", "applies_to": ["all"], "source_ref": "Civil Rules of Practice (TN); CPC O.VII R.1" },
+    { "id": "obj-affidavit", "title": "Affidavit not properly sworn / attested / verified", "fix": "Swear the affidavit before an authorised person (advocate/notary/oath commissioner), attest every correction, and add the verification clause.", "applies_to": ["petition", "application"], "source_ref": "CPC O.XIX; Civil Rules of Practice (TN)" },
+    { "id": "obj-verification", "title": "Plaint / memorandum not signed or verified", "fix": "Party and advocate to sign each page as required and add the verification under O.VI R.15 (with supporting affidavit).", "applies_to": ["plaint", "appeal"], "source_ref": "CPC O.VI R.14–15" },
+    { "id": "obj-translation", "title": "Vernacular (Tamil) documents filed without English translation in the High Court", "fix": "File typed English translations of Tamil documents, certified as true translations, where the High Court rules require.", "applies_to": ["appeal", "petition"], "source_ref": "Madras High Court Appellate Side Rules" },
+    { "id": "obj-legibility", "title": "Illegible copies / documents not typed", "fix": "File legible, typed copies of illegible documents, page-numbered and indexed.", "applies_to": ["all"], "source_ref": "Madras High Court Appellate Side Rules" },
+    { "id": "obj-index", "title": "Index, page numbering or bookmarking missing", "fix": "Add an index with page numbers; for e-filing, bookmark each document in the PDF as per the e-filing guidelines.", "applies_to": ["all"], "source_ref": "Madras High Court e-filing guidelines" },
+    { "id": "obj-grounds", "title": "Grounds of appeal not stated in numbered paragraphs", "fix": "Set out concise grounds in numbered paragraphs without argument or narrative.", "applies_to": ["appeal"], "source_ref": "CPC O.XLI R.1(2)" },
+    { "id": "obj-copies", "title": "Required number of copies / process papers not filed", "fix": "File extra copies for each respondent and the process fee / batta and address forms for service of notice.", "applies_to": ["all"], "source_ref": "Civil Rules of Practice (TN); Criminal Rules of Practice 2019" },
+    { "id": "obj-jurisdiction", "title": "Lack of pecuniary or territorial jurisdiction", "fix": "Plead the facts giving the court jurisdiction (cause of action, residence, location of property) and check pecuniary limits.", "applies_to": ["plaint", "petition"], "source_ref": "CPC ss.15–20; BNSS 2023, s.197" },
+    { "id": "obj-fir-copy", "title": "Copy of FIR / remand order / chargesheet not enclosed (bail and quash petitions)", "fix": "Enclose the FIR, remand extract or chargesheet as relevant, and state the crime number, police station and sections.", "applies_to": ["bail", "quash"], "source_ref": "Criminal Rules of Practice, Tamil Nadu, 2019" },
+    { "id": "obj-earlier-petitions", "title": "Details of earlier bail/quash petitions not disclosed", "fix": "State in the petition whether any earlier petition on the same cause was filed, and its result.", "applies_to": ["bail", "quash"], "source_ref": "Criminal Rules of Practice, Tamil Nadu, 2019; Madras High Court practice" },
+    { "id": "obj-new-law", "title": "Old section numbers cited for cases governed by the new codes", "fix": "For FIRs registered on or after 1 July 2024, cite BNSS/BNS/BSA provisions (e.g. s.482 BNSS for anticipatory bail, s.528 BNSS for quash). Cite CrPC/IPC for matters governed by the old law (s.531 BNSS savings).", "applies_to": ["bail", "quash", "petition"], "source_ref": "BNSS 2023, s.531" }
+  ]
+}
